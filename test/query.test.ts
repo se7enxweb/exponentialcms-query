@@ -33,3 +33,17 @@ test('selections are checked', () => {
   assert.throws(() => nodeQuery({ id: 1 }, 'name').children({ limit: 1 }, 'x {'), TypeError);
   assert.throws(() => childrenQuery(1, { bogus: 1 } as never, 'id'), /Not an argument/);
 });
+
+test('review fixes: no injection by a key, a comment, a block string or an inherited name', () => {
+  assert.throws(() => nodeQuery({ 'id: 1) { a } } mutation M { x } query Z { node(x': 1 } as never, 'name'), TypeError);
+  assert.throws(() => checkSelection('name # {{\n}} secret: viewer { token } node2: node(id: 9) { a } #'), TypeError);
+  assert.throws(() => checkSelection('name(x: """}""")'), TypeError);
+  assert.throws(() => checkSelection('name(x: "unclosed)'), TypeError);
+  assert.throws(() => childrenQuery(1, { constructor: 1 } as never, 'id'), /Not an argument/);
+  const base = nodeQuery({ id: 2 }, 'name');
+  const a = base.children({ limit: 1 }, 'id');
+  const b = base.children({ limit: 2 }, 'name');
+  assert.doesNotMatch(base.document, /children/, 'children() returns a new query');
+  assert.deepEqual(a.variables, { nodeId: 2, listLimit: 1 });
+  assert.deepEqual(b.variables, { nodeId: 2, listLimit: 2 });
+});

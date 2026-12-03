@@ -84,8 +84,16 @@ export function checkSelection(selection: string): string {
   if (text === '') {
     throw new TypeError('A selection names at least one field');
   }
+  // block strings and comments could hide braces (a comment runs to the end of the one-line document)
+  if (text.includes('"""')) {
+    throw new TypeError('A selection may not hold a block string');
+  }
+  const stripped = text.replace(/"(?:\\.|[^"\\\n])*"/g, '""');
+  if (stripped.includes('#') || /"/.test(stripped.replace(/""/g, ''))) {
+    throw new TypeError('A selection may not hold a comment or an unclosed string');
+  }
   let depth = 0;
-  for (const char of text.replace(/"(?:\\.|[^"\\])*"/g, '""')) {
+  for (const char of stripped) {
     if (char === '{') depth++;
     if (char === '}') depth--;
     if (depth < 0) break;
@@ -115,7 +123,7 @@ function args<T extends object>(vars: Variables, prefix: string, given: T, types
   const out: string[] = [];
   for (const [name, value] of Object.entries(given)) {
     if (value === undefined) continue;
-    const type = types[name];
+    const type = Object.prototype.hasOwnProperty.call(types, name) ? types[name] : undefined;
     if (!type) throw new TypeError(`Not an argument: ${name}`);
     out.push(vars.add(prefix, name, type, value));
   }
@@ -126,6 +134,9 @@ function nodeArgs(vars: Variables, by: NodeBy, language: string | undefined): st
   const keys = Object.keys(by);
   if (keys.length !== 1) throw new TypeError('A node is found by exactly one of id, remoteId, path and urlAlias');
   const key = keys[0] as 'id' | 'remoteId' | 'path' | 'urlAlias';
+  if (!['id', 'remoteId', 'path', 'urlAlias'].includes(key)) {
+    throw new TypeError('A node is found by exactly one of id, remoteId, path and urlAlias');
+  }
   const parts = [vars.add('node', key, key === 'id' ? 'Int' : 'String', (by as Record<string, unknown>)[key])];
   if (language !== undefined) parts.push(vars.add('node', 'language', 'String', language));
   return `(${parts.join(', ')})`;
@@ -143,7 +154,7 @@ export class NodeQuery<TData = unknown> implements BuiltQuery<TData> {
     private readonly selection: string,
     private readonly language?: string,
   ) {
-    if (Object.keys(by).length !== 1) {
+    if (Object.keys(by).length !== 1 || !['id', 'remoteId', 'path', 'urlAlias'].includes(Object.keys(by)[0] ?? '')) {
       throw new TypeError('A node is found by exactly one of id, remoteId, path and urlAlias');
     }
     checkSelection(selection);
@@ -152,8 +163,10 @@ export class NodeQuery<TData = unknown> implements BuiltQuery<TData> {
   /** The content below the node (depth 1: the children), with totalCount unless total is false. */
   children<TChildren = unknown>(listArgs: ListArgs, selection: string, total = true): NodeQuery<TData & { children: TChildren }> {
     checkSelection(selection);
-    this.list = { args: listArgs, selection, total };
-    return this as unknown as NodeQuery<TData & { children: TChildren }>;
+    // a new query: the one it was made from stays as it was
+    const next = new NodeQuery<TData & { children: TChildren }>(this.by, this.selection, this.language);
+    next.list = { args: { ...listArgs }, selection, total };
+    return next;
   }
 
   get built(): { document: string; variables: Record<string, unknown> } {
