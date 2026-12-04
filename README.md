@@ -1,58 +1,94 @@
 # @exponentialcms/query
 
-A typed query builder for the GraphQL API of [Exponential](https://github.com/se7enxweb/exponential). It writes the
-query documents with **variables**, so a value from a visitor (a URL alias, a search text) can never change the
-query. Selections are yours, checked for balanced braces. No dependency.
+A typed query builder for the GraphQL API of [Exponential](https://github.com/se7enxweb/exponential), the maintained
+PHP CMS. It writes the documents for a node, its children and subtree, and searches with filters and facets, always
+with **variables**, so a value from a visitor (a URL alias, a search text) can never change the query. It walks whole
+subtrees page by page for static builds and content loaders, and refuses to end a walk quietly. No runtime
+dependency; works with any GraphQL client.
 
-> Status: 1.0.0, not published yet.
+> Status: 1.0.0, not published to npm yet. Install from GitHub until then (see [installation](docs/installation.md)).
+
+## 30-second quick start
+
+```bash
+npm install @exponentialcms/query @exponentialcms/client
+```
 
 ```ts
 import { createClient } from '@exponentialcms/client';
-import { nodeQuery, childrenQuery, searchQuery } from '@exponentialcms/query';
+import { collectChildren, nodeQuery, searchQuery } from '@exponentialcms/query';
 
-const client = createClient({ url: 'https://www.example.com' });
+const client = createClient({ url: 'https://www.example.com', siteaccess: 'site' });
 
+// a node and its ten newest articles, in one request
 const news = nodeQuery({ urlAlias: 'news' }, 'name url')
   .children({ classes: ['ng_article'], sortField: 'PUBLISHED', sortOrder: 'DESC', first: 10 }, 'name url ... on ng_article { title }');
-const data = await client.request(news.document, news.variables);
+const page = await client.request(news.document, news.variables);
 
-const subtree = childrenQuery(556, { depth: 3, limit: 50 }, 'id name classIdentifier');
+// a search with facets
 const found = searchQuery({ text: 'mobility', classes: ['ng_article'], facets: ['class', 'year'], limit: 20 }, 'name url');
+const results = await client.request(found.document, found.variables);
+
+// every page below the root, for a static build (throws rather than return a part)
+const all = await collectChildren(client, { parentId: 2, depth: 10, selection: 'name urlAlias' });
 ```
 
-| Builder | Root query |
+No site at hand? `npm run build && npm run examples` runs 11 examples against a mock site.
+
+## Features
+
+- **`nodeQuery`** by node id, remote id, path or URL alias, in a language, with an optional list below it in the same
+  request (`.children()`).
+- **`childrenQuery`** by parent id: classes, sorting, depth, `limit`/`offset` or cursors, language, `totalCount` on or
+  off.
+- **`searchQuery`**: text, classes, subtrees, sections, date range, facets, paging; an empty search is refused.
+- **Variables, never values in the text**; typed arguments; unknown arguments refused.
+- **`checkSelection`**: selections cannot break out of their braces.
+- **`walkChildren` / `collectChildren`**: every content below a node with cursors; every node carries `id`,
+  `remoteId`, `modified` and `location { id }`; a walk that cannot reach its end throws; `maxPages` and `AbortSignal`.
+- **Stable documents** with fixed operation names, ready to store as persisted queries.
+- **Any client**: `ExponentialClient` or anything with `request(document, variables)`.
+
+## Compatibility
+
+| | Supported | Tested in CI |
+|---|---|---|
+| Node.js | 20, 22, 24 | yes |
+| Bun, Deno 2, Workers, edge functions, browsers | current versions | no (no runtime APIs used) |
+| TypeScript | 5.x (built with 5.9, `strict`, `exactOptionalPropertyTypes`) | yes |
+| Module formats | ESM and CommonJS, both typed | yes |
+| Exponential | 6.0 and later, GraphQL API on | contract tests against the `edge` demo image |
+| Clients | `@exponentialcms/client` 1.x, or any `RequestClient` | the examples use `@exponentialcms/client` |
+
+## Documentation
+
+Start at **[docs/README.md](docs/README.md)**: reading paths for beginners, framework developers, operations and
+maintainers.
+
+| | |
 |---|---|
-| `nodeQuery(by, selection, language?)` with `.children(args, selection, total?)` | `node(id \| remoteId \| path \| urlAlias)` and its `children` |
-| `childrenQuery(parentId, args, selection, total?)` | `children(parentId, ...)` |
-| `searchQuery(args, selection)` | `search(text, classes, subtree, sections, publishedAfter, publishedBefore, facets, ...)` |
+| [Getting started](docs/getting-started.md) | the first hour |
+| [Installation](docs/installation.md) | package managers and runtimes |
+| [Configuration](docs/configuration.md) | every argument and option |
+| [API reference](docs/api-reference.md) | every export, generated from the source |
+| [Building queries](docs/building-queries.md), [Selections](docs/selections.md), [Pagination](docs/pagination.md), [Search](docs/search.md), [Walking subtrees](docs/walking-subtrees.md) | deep dives |
+| [Authentication](docs/authentication.md), [Errors and retries](docs/errors-and-retries.md), [Caching](docs/caching.md) | guides |
+| [SSR, SSG and the edge](docs/rendering-ssr-ssg-edge.md), [Languages](docs/i18n.md), [Testing](docs/testing.md) | guides |
+| [Security](docs/security.md), [Performance](docs/performance.md) | guides |
+| [Exponential background](docs/exponential-background.md) | the server this talks to |
+| [Troubleshooting](docs/troubleshooting.md), [FAQ](docs/faq.md), [Glossary](docs/glossary.md) | help |
+| [Upgrading](docs/upgrading.md), [Maintainers](docs/maintainers.md) | policy and development |
+| [Examples](examples/README.md) | 11 runnable programs |
 
-List arguments: `classes`, `sortField` (`PATH`, `PUBLISHED`, `MODIFIED`, `SECTION`, `DEPTH`, `CLASS_IDENTIFIER`,
-`CLASS_NAME`, `PRIORITY`, `NAME`, `NODE_ID`), `sortOrder`, `depth` (1: the children), `limit`/`offset` or
-`first`/`after` (cursors), `language`. Lists answer `totalCount` (leave it out with `total: false`, it costs a
-count), `pageInfo { hasNextPage endCursor }` and `nodes`.
+## Development
 
-With `@exponentialcms/codegen`, give the answer its type: `client.request<{ node: Pick<ng_article, 'name'> }>(...)`.
-
-## Walking a subtree
-
-`walkChildren(client, options)` reads every content below a node, page by page with cursors, for content loaders
-(Gatsby, Eleventy, VitePress, Docusaurus, Astro). `collectChildren()` returns them as one array.
-
-```ts
-import { walkChildren } from '@exponentialcms/query';
-
-for await (const node of walkChildren(client, { parentId: 556, depth: 3, classes: ['ng_article'], selection: 'name url' })) {
-  console.log(node.location?.id, node.name);
-}
+```bash
+npm ci
+npm run lint && npm run typecheck && npm test && npm run build && npm run docs:check && npm run examples
+EXPONENTIAL_CONTRACT_URL=https://demo.example.com npm run test:contract   # a demo or test site, never production
 ```
-
-Each node carries `id`, `remoteId`, `modified` and `location { id }` besides the selection. A walk that cannot reach
-the end (a page without a cursor, a repeated cursor, more than `maxPages` pages) **throws**: a loader then knows it saw
-only a part and must not delete what it did not see. A page without `pageInfo`, an empty node, a
-content repeated at the same place, or a `maxPages`/`depth` that is not a positive integer throws as well. A tree
-that changes during the walk can still move a node past the cursor; walk again later rather than delete on doubt.
-`signal` stops the walk before the next request.
 
 ## License
 
 GNU General Public License v2.0 or (at your option) any later version. Copyright (C) Exponential Foundation and 7x.
+See [LICENSE](LICENSE).

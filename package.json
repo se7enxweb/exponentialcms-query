@@ -2,7 +2,14 @@
   "name": "@exponentialcms/query",
   "version": "1.0.0",
   "description": "A typed query builder for the Exponential CMS GraphQL API: a node by id, remote id, path or URL alias, its children and subtree, searches with filters and facets, with variables, never string concatenation.",
-  "keywords": ["exponential", "exponential-cms", "graphql", "query-builder", "headless", "typescript"],
+  "keywords": [
+    "exponential",
+    "exponential-cms",
+    "graphql",
+    "query-builder",
+    "headless",
+    "typescript"
+  ],
   "homepage": "https://github.com/se7enxweb/exponentialcms-query#readme",
   "bugs": "https://github.com/se7enxweb/exponentialcms-query/issues",
   "repository": {
@@ -48,13 +55,17 @@
     "test": "node scripts/run-tests.mjs build-test/test",
     "test:contract": "node scripts/clean.mjs build-test && tsc -p tsconfig.test.json && node scripts/run-tests.mjs build-test/contract",
     "prepare": "npm run build",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "docs:api": "node scripts/api-docs.mjs",
+    "docs:check": "node scripts/api-docs.mjs --check && node scripts/clean.mjs build-docs && node scripts/check-doc-blocks.mjs",
+    "examples": "node scripts/clean.mjs build-examples && tsc -p tsconfig.examples.json && node scripts/run-examples.mjs"
   },
   "publishConfig": {
     "access": "public"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@exponentialcms/client": "github:se7enxweb/exponentialcms-client#9303c284c734d977fc6f70b268ac4885239b287d",
     "@types/node": "^20.19.43",
     "eslint": "^10.16.0",
     "typescript": "^5.9.3",
