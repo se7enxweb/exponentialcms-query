@@ -68,3 +68,21 @@ test('an aborted walk stops before the next request', async () => {
   assert.deepEqual(seen, [1]);
   assert.equal(client.calls.length, 1);
 });
+
+test('the walk refuses answers that would hide a partial walk', async () => {
+  const twice = pages([
+    { children: { pageInfo: { hasNextPage: true, endCursor: 'a' }, nodes: [node(1)] } },
+    { children: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [node(1)] } },
+  ]);
+  await assert.rejects(collectChildren(twice, { parentId: 2, selection: 'name' }), /came twice/);
+  const otherPlace = pages([{ children: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [node(1), { ...node(1), location: { id: 999 } }] } }]);
+  assert.equal((await collectChildren(otherPlace, { parentId: 2, selection: 'name' })).length, 2);
+  const empty = pages([{ children: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [null] } }]);
+  await assert.rejects(collectChildren(empty, { parentId: 2, selection: 'name' }), /empty node/);
+  const unsure = pages([{ children: { pageInfo: { endCursor: null }, nodes: [] } }]);
+  await assert.rejects(collectChildren(unsure, { parentId: 2, selection: 'name' }), /whether there is a next/);
+  const noInfo = pages([{ children: { nodes: [] } }]);
+  await assert.rejects(collectChildren(noInfo, { parentId: 2, selection: 'name' }), /no pageInfo/);
+  await assert.rejects(collectChildren(pages([]), { parentId: 2, selection: 'name', maxPages: Number.NaN }), /maxPages/);
+  await assert.rejects(collectChildren(pages([]), { parentId: 2, selection: 'name', depth: 0 }), /depth/);
+});

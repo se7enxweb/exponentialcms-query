@@ -68,15 +68,23 @@ export async function* walkChildren<T = Record<string, unknown>>(client: Request
   if (!Number.isInteger(pageSize) || pageSize < 1) {
     throw new TypeError('pageSize is a positive integer');
   }
-  const document = walkDocument(options.selection);
+  const depth = options.depth ?? 1;
+  if (!Number.isInteger(depth) || depth < 1) {
+    throw new TypeError('depth is a positive integer');
+  }
   const maxPages = options.maxPages ?? 10_000;
+  if (!Number.isInteger(maxPages) || maxPages < 1) {
+    throw new TypeError('maxPages is a positive integer');
+  }
+  const document = walkDocument(options.selection);
   const cursors = new Set<string>();
+  const seen = new Set<string>();
   let after: string | null = null;
   for (let pages = 1; ; pages++) {
     options.signal?.throwIfAborted();
     const variables: Record<string, unknown> = {
       parentId: options.parentId,
-      depth: options.depth ?? 1,
+      depth,
       first: pageSize,
       sortField: options.sortField ?? 'PATH',
       sortOrder: options.sortOrder ?? 'ASC',
@@ -88,11 +96,21 @@ export async function* walkChildren<T = Record<string, unknown>>(client: Request
     if (!page.children) {
       throw new Error(`exponential: node ${options.parentId} cannot be read`);
     }
-    for (const node of page.children.nodes) {
+    const { nodes, pageInfo } = page.children;
+    if (!Array.isArray(nodes) || !pageInfo) {
+      throw new Error('exponential: a page of the walk has no nodes or no pageInfo');
+    }
+    for (const node of nodes) {
+      // a loader deletes by id what it did not see: every node must come exactly once
+      if (!node || typeof node.id !== 'number') throw new Error('exponential: a page of the walk holds an empty node');
+      const key = `${node.id}:${node.location?.id ?? ''}`;
+      if (seen.has(key)) throw new Error(`exponential: content ${node.id} came twice at the same place (the tree changed during the walk)`);
+      seen.add(key);
       yield node;
     }
-    const { hasNextPage, endCursor } = page.children.pageInfo;
-    if (!hasNextPage) return;
+    const { hasNextPage, endCursor } = pageInfo;
+    if (hasNextPage === false) return;
+    if (hasNextPage !== true) throw new Error('exponential: a page of the walk does not say whether there is a next one');
     if (!endCursor) throw new Error('exponential: the server said there is a next page but gave no cursor');
     if (cursors.has(endCursor)) throw new Error(`exponential: the server repeated the cursor ${endCursor}`);
     if (pages >= maxPages) throw new Error(`exponential: more than ${maxPages} pages below node ${options.parentId}`);

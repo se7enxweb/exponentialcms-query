@@ -4,7 +4,7 @@ A typed query builder for the GraphQL API of [Exponential](https://github.com/se
 query documents with **variables**, so a value from a visitor (a URL alias, a search text) can never change the
 query. Selections are yours, checked for balanced braces. No dependency.
 
-> Status: 0.1.0, not published yet.
+> Status: 1.0.0, not published yet.
 
 ```ts
 import { createClient } from '@exponentialcms/client';
@@ -48,7 +48,10 @@ for await (const node of walkChildren(client, { parentId: 556, depth: 3, classes
 
 Each node carries `id`, `remoteId`, `modified` and `location { id }` besides the selection. A walk that cannot reach
 the end (a page without a cursor, a repeated cursor, more than `maxPages` pages) **throws**: a loader then knows it saw
-only a part and must not delete what it did not see. `signal` stops the walk before the next request.
+only a part and must not delete what it did not see. A page without `pageInfo`, an empty node, a
+content repeated at the same place, or a `maxPages`/`depth` that is not a positive integer throws as well. A tree
+that changes during the walk can still move a node past the cursor; walk again later rather than delete on doubt.
+`signal` stops the walk before the next request.
 
 ## License
 
