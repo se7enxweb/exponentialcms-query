@@ -21,3 +21,17 @@ test('the documents are valid on the server', { skip }, async () => {
   const search = await run(searchQuery({ text: 'the', facets: ['class'], limit: 3 }, 'id name'));
   assert.equal(search.errors, undefined, JSON.stringify(search.errors));
 });
+
+test('walkChildren reads every page below the root', { skip }, async () => {
+  const { collectChildren } = await import('../src/index.js');
+  const client = {
+    async request<T>(document: string, variables?: Record<string, unknown>): Promise<T> {
+      const answer = await run({ document, variables: variables ?? {} });
+      assert.equal(answer.errors, undefined, JSON.stringify(answer.errors));
+      return answer.data as T;
+    },
+  };
+  const nodes = await collectChildren(client, { parentId: 2, depth: 2, pageSize: 2, selection: 'name', maxPages: 500 });
+  assert.ok(nodes.length > 0);
+  assert.equal(new Set(nodes.map((n) => n.id)).size, nodes.length);
+});

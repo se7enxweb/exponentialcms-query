@@ -33,6 +33,23 @@ count), `pageInfo { hasNextPage endCursor }` and `nodes`.
 
 With `@exponentialcms/codegen`, give the answer its type: `client.request<{ node: Pick<ng_article, 'name'> }>(...)`.
 
+## Walking a subtree
+
+`walkChildren(client, options)` reads every content below a node, page by page with cursors, for content loaders
+(Gatsby, Eleventy, VitePress, Docusaurus, Astro). `collectChildren()` returns them as one array.
+
+```ts
+import { walkChildren } from '@exponentialcms/query';
+
+for await (const node of walkChildren(client, { parentId: 556, depth: 3, classes: ['ng_article'], selection: 'name url' })) {
+  console.log(node.location?.id, node.name);
+}
+```
+
+Each node carries `id`, `remoteId`, `modified` and `location { id }` besides the selection. A walk that cannot reach
+the end (a page without a cursor, a repeated cursor, more than `maxPages` pages) **throws**: a loader then knows it saw
+only a part and must not delete what it did not see. `signal` stops the walk before the next request.
+
 ## License
 
 GNU General Public License v2.0 or (at your option) any later version. Copyright (C) Exponential Foundation and 7x.
