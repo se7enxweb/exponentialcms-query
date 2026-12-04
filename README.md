@@ -1,5 +1,7 @@
 # @exponentialcms/query
 
+[![CI](https://github.com/se7enxweb/exponentialcms-query/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-query/actions/workflows/ci.yml) [![License: GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT](https://img.shields.io/badge/license-GPL--2.0--or--later%20OR%20LGPL--2.1--or--later%20OR%20MIT-blue)](LICENSE)
+
 A typed query builder for the GraphQL API of [Exponential](https://github.com/se7enxweb/exponential), the maintained
 PHP CMS. It writes the documents for a node, its children and subtree, and searches with filters and facets, always
 with **variables**, so a value from a visitor (a URL alias, a search text) can never change the query. It walks whole
@@ -90,5 +92,7 @@ EXPONENTIAL_CONTRACT_URL=https://demo.example.com npm run test:contract   # a de
 
 ## License
 
-GNU General Public License v2.0 or (at your option) any later version. Copyright (C) Exponential Foundation and 7x.
-See [LICENSE](LICENSE).
+Available under the GNU General Public License v2.0 or later, the GNU Lesser General Public License v2.1
+or later, or the MIT License, at your choice: `(GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT)`.
+Copyright (c) 2026 7x (se7enx.com); Copyright (C) Exponential Foundation and 7x. See [LICENSE](LICENSE), [LICENSE-GPL-2.0-or-later](LICENSE-GPL-2.0-or-later),
+[LICENSE-LGPL-2.1-or-later](LICENSE-LGPL-2.1-or-later) and [LICENSE-MIT](LICENSE-MIT).

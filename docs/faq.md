@@ -45,4 +45,4 @@ object id.
 
 **Which Exponential versions?** 6.0 and later, with the GraphQL API switched on.
 
-**License?** GNU GPL v2.0 or later.
+**License?** GNU GPL v2.0 or later, GNU LGPL v2.1 or later, or MIT, at your choice (see [LICENSE](../LICENSE)).
