@@ -1,6 +1,6 @@
 # @exponentialcms/query
 
-[![CI](https://github.com/se7enxweb/exponentialcms-query/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-query/actions/workflows/ci.yml) [![License: GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT](https://img.shields.io/badge/license-GPL--2.0--or--later%20OR%20LGPL--2.1--or--later%20OR%20MIT-blue)](LICENSE)
+[![CI](https://github.com/se7enxweb/exponentialcms-query/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-query/actions/workflows/ci.yml) [![License: GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT](https://img.shields.io/badge/license-GPL--2.0--or--later%20OR%20LGPL--2.1--or--later%20OR%20MIT-blue)](LICENSE) ![npm: not published yet](https://img.shields.io/badge/npm-not%20published%20yet-lightgrey)
 
 A typed query builder for the GraphQL API of [Exponential](https://github.com/se7enxweb/exponential), the maintained
 PHP CMS. It writes the documents for a node, its children and subtree, and searches with filters and facets, always
@@ -9,6 +9,8 @@ subtrees page by page for static builds and content loaders, and refuses to end 
 dependency; works with any GraphQL client.
 
 > Status: 1.0.0, not published to npm yet. Install from GitHub until then (see [installation](docs/installation.md)).
+
+> New here? The [5-minute Hello World](https://github.com/se7enxweb/create-exponentialcms/blob/main/docs/getting-started.md) runs Exponential 6 in a container and puts a typed query on a page.
 
 ## 30-second quick start
 
