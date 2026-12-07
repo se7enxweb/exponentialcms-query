@@ -5,6 +5,13 @@
 The first release on npm. The GitHub tag v1.0.0 marks an earlier state of this work and was never published
 to npm; everything since the start of the package is listed here.
 
+- Added: Runtime cases (test/runtime/cases.mjs) that send the built queries and a whole walk over real HTTP, with
+  aborts and timeouts, in Node.js, Bun, Deno and Cloudflare Workers (workerd); CI runs them on every push, and the
+  README says so.
+- Updated: The README follows the common layout of the packages: install, quick start, API reference,
+  configuration, errors, runtime compatibility, security, related packages, documentation and contributing; it names
+  what the server needs (Exponential 6.0.15 or later with the GraphQL API on).
+- Updated: The release gates block CI from now on.
 - Updated: The license expression is `MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later`, in that order everywhere.
   LICENSING.md explains the choice, the texts are in the root (LICENSE-*) and in LICENSES/ with REUSE.toml, so
   GitHub and npm both detect the licenses.

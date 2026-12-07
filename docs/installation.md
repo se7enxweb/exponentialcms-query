@@ -22,9 +22,9 @@ npm install @exponentialcms/query @exponentialcms/client
 The package has **no runtime dependencies** and no peer dependencies: it only writes documents. Add a GraphQL client
 to send them; `@exponentialcms/client` is the one these documents use.
 
-### Before the first npm release
+### From GitHub
 
-Until 1.0.0 is on the npm registry, install from GitHub. The package builds itself on install (`prepare`):
+To try a commit that is not released yet, install from GitHub. The package builds itself on install (`prepare`):
 
 ```bash
 npm install github:se7enxweb/exponentialcms-query github:se7enxweb/exponentialcms-client
@@ -40,9 +40,10 @@ Pin a commit for reproducible builds: `github:se7enxweb/exponentialcms-query#<co
 | Runtime | Version | Tested in CI | Notes |
 |---|---|---|---|
 | Node.js | 20, 22, 24 | yes, every push | |
-| Bun | current | no | pure TypeScript, no runtime APIs beyond `AbortSignal` |
-| Deno | 2.x | no | `import { nodeQuery } from 'npm:@exponentialcms/query'` |
-| Cloudflare Workers, Vercel / Netlify edge, Deno Deploy | current | no | as above |
+| Bun | 1.x | yes, every push (runtime cases over HTTP) | pure TypeScript, no runtime APIs beyond `AbortSignal` |
+| Deno | 2.x | yes, every push (runtime cases over HTTP) | `import { nodeQuery } from 'npm:@exponentialcms/query'` |
+| Cloudflare Workers (workerd) | current | yes, every push (runtime cases over HTTP) | |
+| Vercel / Netlify edge, Deno Deploy | current | no | as above |
 | Browsers | current Chrome, Edge, Firefox, Safari | no | as above |
 
 "No" means: the package uses nothing a modern JavaScript runtime lacks (string building, `Set`, async generators,
