@@ -1,6 +1,6 @@
 {
   "name": "@exponentialcms/query",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A typed query builder for the Exponential CMS GraphQL API: a node by id, remote id, path or URL alias, its children and subtree, searches with filters and facets, with variables, never string concatenation.",
   "keywords": [
     "exponential",
